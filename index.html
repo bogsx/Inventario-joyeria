@@ -6,19 +6,21 @@
   <title>Inventario & Cotizaciones - Joyería</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --primary: #111827;
-      --accent: #0f766e;
-      --danger: #b91c1c;
-      --warn: #b45309;
-      --ok: #15803d;
-      --border: #e5e7eb;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #d4af37;
+      --primary-text: #0f172a;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #34d399;
+      --border: #334155;
       --radius: 12px;
     }
     * { box-sizing: border-box; }
@@ -33,7 +35,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--card);
+      background: var(--card-2);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
@@ -41,7 +43,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand h1 { margin: 0; font-size: 1.05rem; }
+    .brand h1 { margin: 0; font-size: 1.05rem; color: var(--primary); }
     .brand small { color: var(--muted); font-size: 0.78rem; }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     button {
@@ -54,11 +56,11 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    button.accent { background: var(--accent); color: #052e16; border-color: var(--accent); }
     button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
-    button.ghost { background: transparent; }
+    button.warn { background: var(--warn); color: #1c1917; border-color: var(--warn); }
+    button.ghost { background: transparent; border-color: transparent; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .tabs {
@@ -66,6 +68,8 @@
       gap: 6px;
       padding: 10px 16px 0;
       overflow-x: auto;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
     }
     .tab-btn {
       background: transparent;
@@ -77,7 +81,7 @@
       white-space: nowrap;
     }
     .tab-btn.active {
-      color: var(--text);
+      color: var(--primary);
       border-bottom-color: var(--primary);
     }
 
@@ -98,7 +102,7 @@
       padding: 12px;
     }
     .stat label { display: block; font-size: 0.75rem; color: var(--muted); }
-    .stat strong { font-size: 1.15rem; }
+    .stat strong { font-size: 1.15rem; color: var(--text); }
     .hidden-fin .fin-only { display: none !important; }
 
     .card {
@@ -121,9 +125,10 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.92rem;
-      background: #fff;
+      background: var(--card-2);
       color: var(--text);
     }
+    input::placeholder { color: #64748b; }
     textarea { min-height: 70px; resize: vertical; }
 
     .item-card {
@@ -141,7 +146,8 @@
       height: 76px;
       border-radius: 8px;
       object-fit: cover;
-      background: #e5e7eb;
+      background: var(--card-2);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -152,6 +158,7 @@
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .item-meta { font-size: 0.82rem; color: var(--muted); margin: 4px 0; }
     .prices { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; margin: 6px 0; }
+    .prices strong.sale-val { color: var(--primary); }
     .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
     .badge {
@@ -161,9 +168,9 @@
       font-size: 0.75rem;
       font-weight: 700;
     }
-    .b-pendiente { background: #fef3c7; color: #92400e; }
-    .b-vendida { background: #dcfce7; color: #166534; }
-    .b-cancelada { background: #fee2e2; color: #991b1b; }
+    .b-pendiente { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .b-vendida { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .b-cancelada { background: rgba(239, 68, 68, 0.2); color: #f87171; }
 
     .quote-line {
       display: grid;
@@ -178,8 +185,9 @@
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: #111827;
-      color: #fff;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-weight: 700;
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
@@ -225,7 +233,7 @@
         </div>
         <div class="stat">
           <label>Valor venta total</label>
-          <strong id="statSale">$0</strong>
+          <strong id="statSale" style="color:var(--primary);">$0</strong>
         </div>
         <div class="stat fin-only">
           <label>Inversión total</label>
@@ -233,7 +241,7 @@
         </div>
         <div class="stat fin-only">
           <label>Ganancia potencial</label>
-          <strong id="statProfit">$0</strong>
+          <strong id="statProfit" style="color:var(--ok);">$0</strong>
         </div>
       </div>
 
@@ -247,11 +255,11 @@
     <!-- COTIZACIONES -->
     <section id="tab-cotizaciones" class="tab-panel">
       <div class="card">
-        <h2 style="margin-top:0; font-size:1rem;">Nueva cotización</h2>
+        <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Nueva cotización</h2>
         <div class="grid-2">
           <div class="field">
             <label for="quoteClient">Cliente (opcional)</label>
-            <input id="quoteClient" type="text" placeholder="Ej. Javiera / Cliente WhatsApp" />
+            <input id="quoteClient" type="text" placeholder="Ej. Cliente WhatsApp" />
           </div>
           <div class="field">
             <label for="quoteDiscount">Descuento total ($)</label>
@@ -260,7 +268,7 @@
         </div>
         <div class="field">
           <label for="quoteNotes">Notas o condiciones (opcional)</label>
-          <input id="quoteNotes" type="text" placeholder="Ej. Entrega en Metro Mirador o envío" />
+          <input id="quoteNotes" type="text" placeholder="Ej. Entrega en estación de metro o envío" />
         </div>
 
         <div class="grid-2" style="align-items:end;">
@@ -278,8 +286,8 @@
 
         <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <div>Subtotal: <strong id="quoteSubtotal">$0</strong></div>
-            <div>Total a cotizar: <strong id="quoteTotal" style="font-size:1.1rem;">$0</strong></div>
+            <div style="color:var(--muted); font-size:0.88rem;">Subtotal: <strong id="quoteSubtotal" style="color:var(--text);">$0</strong></div>
+            <div>Total a cotizar: <strong id="quoteTotal" style="font-size:1.15rem; color:var(--primary);">$0</strong></div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="copyDraftQuoteBtn" type="button">📋 Copiar texto</button>
@@ -288,14 +296,14 @@
         </div>
       </div>
 
-      <h2 style="font-size:1rem; margin:16px 0 8px;">Historial de cotizaciones</h2>
+      <h2 style="font-size:1rem; margin:16px 0 8px; color:var(--primary);">Historial de cotizaciones</h2>
       <div id="quotesHistory"></div>
     </section>
 
     <!-- NUEVA / EDITAR JOYA -->
     <section id="tab-nuevo" class="tab-panel">
       <div class="card">
-        <h2 id="formTitle" style="margin-top:0; font-size:1rem;">Agregar joya</h2>
+        <h2 id="formTitle" style="margin-top:0; font-size:1rem; color:var(--primary);">Agregar joya</h2>
         <form id="itemForm">
           <input type="hidden" id="editId" />
           <div class="grid-2">
@@ -333,8 +341,8 @@
             <input id="itemPhoto" type="file" accept="image/*" capture="environment" />
           </div>
           <div id="photoPreviewWrap" style="margin-bottom:10px; display:none;">
-            <img id="photoPreview" style="max-width:120px; max-height:120px; border-radius:8px; object-fit:cover;" alt="Vista previa" />
-            <button id="clearPhotoBtn" type="button" class="ghost" style="color:var(--danger); display:block; margin-top:4px;">Quitar foto</button>
+            <img id="photoPreview" style="max-width:120px; max-height:120px; border-radius:8px; object-fit:cover; border:1px solid var(--border);" alt="Vista previa" />
+            <button id="clearPhotoBtn" type="button" class="ghost" style="color:var(--danger); display:block; margin-top:4px; padding-left:0;">Quitar foto</button>
           </div>
           <div style="display:flex; gap:8px;">
             <button type="submit" class="primary">Guardar joya</button>
@@ -347,13 +355,13 @@
     <!-- RESPALDO / EXPORTAR -->
     <section id="tab-exportar" class="tab-panel">
       <div class="card">
-        <h2 style="margin-top:0; font-size:1rem;">Respaldo completo (.json)</h2>
+        <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Respaldo completo (.json)</h2>
         <p style="font-size:0.86rem; color:var(--muted);">
           Incluye inventario, cotizaciones y fotos comprimidas. Ideal para mover datos entre dispositivos o guardar copias.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="exportJsonBtn" class="primary" type="button">⬇️ Descargar JSON</button>
-          <label class="ghost" style="border:1px solid var(--border); padding:8px 12px; border-radius:8px; font-size:0.88rem; font-weight:600; cursor:pointer;">
+          <label style="border:1px solid var(--border); background:var(--card-2); padding:8px 12px; border-radius:8px; font-size:0.88rem; font-weight:600; cursor:pointer;">
             ⬆️ Importar JSON
             <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
           </label>
@@ -361,7 +369,7 @@
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0; font-size:1rem;">Planilla para Excel (.txt)</h2>
+        <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Planilla para Excel (.txt)</h2>
         <p style="font-size:0.86rem; color:var(--muted);">
           Exporta el inventario actual separado por tabulaciones en UTF-8.
         </p>
@@ -383,7 +391,7 @@
     let quotes = [];
     let hideFinancials = false;
     let currentPhotoData = '';
-    let draftLines = []; // { itemId, qty }
+    let draftLines = [];
 
     const $ = (id) => document.getElementById(id);
     const fmtCLP = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
@@ -460,7 +468,6 @@
       applyFinancialMode();
     });
 
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -471,7 +478,6 @@
       });
     });
 
-    // Compress image to JPEG dataURL
     function compressImage(file, maxSize = 600, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -636,7 +642,7 @@
                   ${i.sku ? `Código: ${escapeHtml(i.sku)} · ` : ''}${escapeHtml(i.specs || 'Sin medidas')}
                 </div>
                 <div class="prices">
-                  <span>Venta: <strong>${fmtCLP(i.price)}</strong></span>
+                  <span>Venta: <strong class="sale-val">${fmtCLP(i.price)}</strong></span>
                   <span class="fin-only">Compra: <strong>${fmtCLP(i.cost)}</strong></span>
                   <span class="fin-only">Ganancia/u: <strong style="color:${unitProfit >= 0 ? 'var(--ok)' : 'var(--danger)'};">${fmtCLP(unitProfit)}</strong></span>
                 </div>
@@ -832,7 +838,7 @@
         createdAt: new Date().toISOString(),
         client: $('quoteClient').value.trim(),
         notes: $('quoteNotes').value.trim(),
-        status: 'Pendiente', // Pendiente | Vendida | Cancelada
+        status: 'Pendiente',
         stockDeducted: false,
         lines: detailed,
         subtotal,
@@ -932,7 +938,7 @@
                   <span class="badge ${badgeClass}">${escapeHtml(q.status)}</span>
                   <div style="font-size:0.78rem; color:var(--muted);">${dateStr}</div>
                 </div>
-                <strong style="font-size:1.05rem;">${fmtCLP(q.total)}</strong>
+                <strong style="font-size:1.05rem; color:var(--primary);">${fmtCLP(q.total)}</strong>
               </div>
               <ul style="margin:8px 0; padding-left:18px; font-size:0.86rem;">
                 ${q.lines
@@ -990,7 +996,6 @@
           return;
         }
 
-        // Clear and write
         const tx = db.transaction([STORE_ITEMS, STORE_QUOTES], 'readwrite');
         tx.objectStore(STORE_ITEMS).clear();
         tx.objectStore(STORE_QUOTES).clear();
