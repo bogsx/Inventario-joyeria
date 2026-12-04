@@ -128,8 +128,40 @@
       background: var(--card-2);
       color: var(--text);
     }
+    input[type="checkbox"] { width: auto; accent-color: var(--primary); }
     input::placeholder { color: #64748b; }
     textarea { min-height: 70px; resize: vertical; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bundle-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .bundle-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .bundle-line:last-child { border-bottom: none; }
 
     .tag-chips {
       display: flex;
@@ -163,6 +195,18 @@
       font-weight: 600;
       margin-right: 4px;
       margin-top: 4px;
+    }
+    .kit-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
     .item-card {
@@ -272,7 +316,7 @@
           <strong id="statRefs">0</strong>
         </div>
         <div class="stat">
-          <label>Unidades en stock</label>
+          <label>Unidades físicas</label>
           <strong id="statUnits">0</strong>
         </div>
         <div class="stat fin-only">
@@ -323,7 +367,7 @@
 
         <div class="grid-2" style="align-items:end;">
           <div class="field" style="margin-bottom:0;">
-            <label for="quoteItemSelect">Agregar joya del inventario</label>
+            <label for="quoteItemSelect">Agregar joya o conjunto</label>
             <select id="quoteItemSelect"></select>
           </div>
           <div style="display:flex; gap:8px;">
@@ -356,28 +400,57 @@
         <h2 id="formTitle" style="margin-top:0; font-size:1rem; color:var(--primary);">Agregar joya</h2>
         <form id="itemForm">
           <input type="hidden" id="editId" />
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="itemIsBundle" />
+            <span>Es un conjunto / kit (descuenta piezas individuales al vender)</span>
+          </label>
+
           <div class="grid-2">
             <div class="field">
               <label for="itemName">Nombre / Modelo *</label>
-              <input id="itemName" type="text" required placeholder="Ej. Cadena Fígaro Plata 925" />
+              <input id="itemName" type="text" required placeholder="Ej. Set Fígaro Plata 925" />
             </div>
             <div class="field">
               <label for="itemSku">Código / SKU</label>
-              <input id="itemSku" type="text" placeholder="Ej. CAD-01" />
+              <input id="itemSku" type="text" placeholder="Ej. SET-01" />
             </div>
           </div>
           <div class="grid-2">
             <div class="field">
               <label for="itemSpecs">Material y medidas</label>
-              <input id="itemSpecs" type="text" placeholder="Ej. Plata 925 · 50 cm · 3 mm" />
+              <input id="itemSpecs" type="text" placeholder="Ej. Plata 925 · 50 cm + 20 cm" />
             </div>
-            <div class="field">
+            <div class="field" id="stockFieldWrap">
               <label for="itemStock">Stock disponible *</label>
               <input id="itemStock" type="number" min="0" required value="1" />
             </div>
           </div>
+
+          <div id="bundleSection" class="bundle-box" style="display:none;">
+            <div style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:8px;">
+              Piezas que componen este conjunto
+            </div>
+            <div class="grid-2" style="align-items:end; margin-bottom:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="bundleCompSelect">Joya individual</label>
+                <select id="bundleCompSelect"></select>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input id="bundleCompQty" type="number" min="1" value="1" style="max-width:80px;" />
+                <button type="button" id="addBundleCompBtn" class="primary" style="flex:1;">+ Agregar pieza</button>
+              </div>
+            </div>
+            <div id="bundleCompList" style="font-size:0.84rem; color:var(--muted);">
+              Agrega al menos 1 joya individual al conjunto.
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+              El stock y el costo de compra se calculan automáticamente según estas piezas.
+            </div>
+          </div>
+
           <div class="grid-2">
-            <div class="field fin-only">
+            <div class="field fin-only" id="costFieldWrap">
               <label for="itemCost">Precio compra ($)</label>
               <input id="itemCost" type="number" min="0" step="10" value="0" />
             </div>
@@ -423,7 +496,7 @@
       <div class="card">
         <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Respaldo completo (.json)</h2>
         <p style="font-size:0.86rem; color:var(--muted);">
-          Incluye inventario, cotizaciones, total de productos vendidos y fotos comprimidas.
+          Incluye inventario, conjuntos, cotizaciones, total de productos vendidos y fotos comprimidas.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="exportJsonBtn" class="primary" type="button">⬇️ Descargar JSON</button>
@@ -459,18 +532,21 @@
       'Pulseras',
       'Anillos',
       'Aros',
-      'Conjuntos'
+      'Conjuntos',
+      'Metro Mirador',
+      'Envío'
     ];
 
     let db;
     let items = [];
     let quotes = [];
-    let salesTotals = {}; // { [itemId]: { name, sku, totalSold, totalRevenue } }
+    let salesTotals = {};
     let hideFinancials = false;
     let currentPhotoData = '';
     let selectedPresetTags = new Set();
     let activeFilterTag = '';
     let draftLines = [];
+    let formBundleItems = []; // [{ itemId, qty }]
 
     const $ = (id) => document.getElementById(id);
     const fmtCLP = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
@@ -480,7 +556,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
     }
 
     function openDB() {
@@ -525,6 +601,33 @@
       });
     }
 
+    // Helpers de stock y costo efectivos (soporte conjuntos)
+    function getEffectiveStock(item) {
+      if (!item) return 0;
+      if (item.isBundle && Array.isArray(item.bundleItems) && item.bundleItems.length > 0) {
+        let minSets = Infinity;
+        for (const b of item.bundleItems) {
+          const comp = items.find((x) => x.id === b.itemId);
+          if (!comp || !b.qty) return 0;
+          const possible = Math.floor((Number(comp.stock) || 0) / b.qty);
+          if (possible < minSets) minSets = possible;
+        }
+        return minSets === Infinity ? 0 : Math.max(0, minSets);
+      }
+      return Math.max(0, Number(item.stock) || 0);
+    }
+
+    function getEffectiveCost(item) {
+      if (!item) return 0;
+      if (item.isBundle && Array.isArray(item.bundleItems) && item.bundleItems.length > 0) {
+        return item.bundleItems.reduce((sum, b) => {
+          const comp = items.find((x) => x.id === b.itemId);
+          return sum + (comp ? (Number(comp.cost) || 0) * b.qty : 0);
+        }, 0);
+      }
+      return Math.max(0, Number(item.cost) || 0);
+    }
+
     async function loadAllData() {
       items = await getAllFromStore(STORE_ITEMS);
       quotes = await getAllFromStore(STORE_QUOTES);
@@ -545,7 +648,7 @@
 
     function applyFinancialMode() {
       $('appMain').classList.toggle('hidden-fin', hideFinancials);
-      $('finBtnLabel').textContent = hideFinancials ? 'Cotizador' : 'Administrador';
+      $('finBtnLabel').textContent = hideFinancials ? 'Mostrar costos' : 'Modo Cliente';
       renderQuotesHistory();
     }
 
@@ -562,8 +665,77 @@
         btn.classList.add('active');
         $('tab-' + btn.dataset.tab).classList.add('active');
         if (btn.dataset.tab === 'cotizaciones') renderQuoteBuilder();
+        if (btn.dataset.tab === 'nuevo') renderBundleCompSelector();
       });
     });
+
+    // Lógica de formulario para Conjuntos / Kits
+    function updateBundleFormUI() {
+      const isBundle = $('itemIsBundle').checked;
+      $('bundleSection').style.display = isBundle ? 'block' : 'none';
+      $('stockFieldWrap').style.display = isBundle ? 'none' : 'flex';
+      $('costFieldWrap').style.display = isBundle ? 'none' : 'flex';
+      $('itemStock').required = !isBundle;
+      if (isBundle) {
+        selectedPresetTags.add('Conjuntos');
+        renderPresetTagChips();
+        renderBundleCompSelector();
+        renderBundleCompList();
+      }
+    }
+
+    $('itemIsBundle').addEventListener('change', updateBundleFormUI);
+
+    function renderBundleCompSelector() {
+      const currentEditId = $('editId').value;
+      const singles = items.filter((i) => !i.isBundle && i.id !== currentEditId);
+      const sel = $('bundleCompSelect');
+      sel.innerHTML = singles.length
+        ? singles
+            .map(
+              (i) =>
+                `<option value="${i.id}">${escapeHtml(i.name)} (Stock: ${i.stock})</option>`
+            )
+            .join('')
+        : '<option value="">Primero crea joyas individuales</option>';
+    }
+
+    $('addBundleCompBtn').addEventListener('click', () => {
+      const compId = $('bundleCompSelect').value;
+      const qty = Math.max(1, parseInt($('bundleCompQty').value, 10) || 1);
+      if (!compId) return;
+      const existing = formBundleItems.find((b) => b.itemId === compId);
+      if (existing) existing.qty += qty;
+      else formBundleItems.push({ itemId: compId, qty });
+      $('bundleCompQty').value = 1;
+      renderBundleCompList();
+    });
+
+    function removeBundleComp(index) {
+      formBundleItems.splice(index, 1);
+      renderBundleCompList();
+    }
+
+    function renderBundleCompList() {
+      const box = $('bundleCompList');
+      if (!formBundleItems.length) {
+        box.innerHTML = 'Agrega al menos 1 joya individual al conjunto.';
+        return;
+      }
+      box.innerHTML = formBundleItems
+        .map((b, idx) => {
+          const comp = items.find((i) => i.id === b.itemId);
+          const name = comp ? comp.name : 'Pieza eliminada';
+          const stock = comp ? comp.stock : 0;
+          return `
+            <div class="bundle-line">
+              <span><strong>${b.qty}x</strong> ${escapeHtml(name)} <span style="color:var(--muted);">(Stock: ${stock})</span></span>
+              <button type="button" class="ghost" style="color:var(--danger); padding:4px 8px;" onclick="removeBundleComp(${idx})">✕</button>
+            </div>
+          `;
+        })
+        .join('');
+    }
 
     // Etiquetas predefinidas en formulario
     function renderPresetTagChips() {
@@ -665,11 +837,14 @@
       $('formTitle').textContent = 'Agregar joya';
       $('cancelEditBtn').style.display = 'none';
       $('itemForm').reset();
+      $('itemIsBundle').checked = false;
+      formBundleItems = [];
       $('itemStock').value = 1;
       $('itemCost').value = 0;
       $('itemPrice').value = 0;
       selectedPresetTags.clear();
       renderPresetTagChips();
+      updateBundleFormUI();
       currentPhotoData = '';
       $('photoPreviewWrap').style.display = 'none';
     }
@@ -678,6 +853,12 @@
 
     $('itemForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const isBundle = $('itemIsBundle').checked;
+      if (isBundle && !formBundleItems.length) {
+        showToast('Agrega al menos una pieza al conjunto');
+        return;
+      }
+
       const id = $('editId').value || ('joya_' + Date.now());
       const existing = items.find((i) => i.id === id);
       const item = {
@@ -685,8 +866,10 @@
         name: $('itemName').value.trim(),
         sku: $('itemSku').value.trim(),
         specs: $('itemSpecs').value.trim(),
-        stock: Math.max(0, parseInt($('itemStock').value, 10) || 0),
-        cost: Math.max(0, Number($('itemCost').value) || 0),
+        isBundle,
+        bundleItems: isBundle ? formBundleItems.map((b) => ({ itemId: b.itemId, qty: b.qty })) : [],
+        stock: isBundle ? 0 : Math.max(0, parseInt($('itemStock').value, 10) || 0),
+        cost: isBundle ? 0 : Math.max(0, Number($('itemCost').value) || 0),
         price: Math.max(0, Number($('itemPrice').value) || 0),
         tags: collectFormTags(),
         photo: currentPhotoData || (existing ? existing.photo : ''),
@@ -695,7 +878,7 @@
       await putToStore(STORE_ITEMS, item);
       await loadAllData();
       resetItemForm();
-      showToast('Joya guardada');
+      showToast(isBundle ? 'Conjunto guardado' : 'Joya guardada');
       document.querySelector('.tab-btn[data-tab="inventario"]').click();
     });
 
@@ -703,19 +886,24 @@
       const item = items.find((i) => i.id === id);
       if (!item) return;
       $('editId').value = item.id;
-      $('formTitle').textContent = 'Editar joya';
+      $('formTitle').textContent = item.isBundle ? 'Editar conjunto' : 'Editar joya';
       $('cancelEditBtn').style.display = 'inline-block';
       $('itemName').value = item.name;
       $('itemSku').value = item.sku || '';
       $('itemSpecs').value = item.specs || '';
-      $('itemStock').value = item.stock;
+      $('itemStock').value = item.stock || 0;
       $('itemCost').value = item.cost || 0;
       $('itemPrice').value = item.price || 0;
+      $('itemIsBundle').checked = Boolean(item.isBundle);
+      formBundleItems = Array.isArray(item.bundleItems)
+        ? item.bundleItems.map((b) => ({ itemId: b.itemId, qty: b.qty }))
+        : [];
 
       const tags = item.tags || [];
       selectedPresetTags = new Set(tags.filter((t) => PRESET_TAGS.includes(t)));
       $('itemCustomTags').value = tags.filter((t) => !PRESET_TAGS.includes(t)).join(', ');
       renderPresetTagChips();
+      updateBundleFormUI();
 
       currentPhotoData = item.photo || '';
       if (currentPhotoData) {
@@ -732,14 +920,13 @@
       await deleteFromStore(STORE_ITEMS, id);
       draftLines = draftLines.filter((l) => l.itemId !== id);
       await loadAllData();
-      showToast('Joya eliminada');
+      showToast('Eliminado del inventario');
     }
 
     async function adjustStock(id, delta) {
       const item = items.find((i) => i.id === id);
-      if (!item) return;
-      const next = Math.max(0, (item.stock || 0) + delta);
-      item.stock = next;
+      if (!item || item.isBundle) return;
+      item.stock = Math.max(0, (item.stock || 0) + delta);
       item.updatedAt = new Date().toISOString();
       await putToStore(STORE_ITEMS, item);
       await loadAllData();
@@ -747,9 +934,10 @@
 
     function renderStats() {
       const refs = items.length;
-      const units = items.reduce((s, i) => s + (Number(i.stock) || 0), 0);
-      const saleVal = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.stock) || 0), 0);
-      const costVal = items.reduce((s, i) => s + (Number(i.cost) || 0) * (Number(i.stock) || 0), 0);
+      const singles = items.filter((i) => !i.isBundle);
+      const units = singles.reduce((s, i) => s + (Number(i.stock) || 0), 0);
+      const saleVal = singles.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.stock) || 0), 0);
+      const costVal = singles.reduce((s, i) => s + (Number(i.cost) || 0) * (Number(i.stock) || 0), 0);
       const profitVal = saleVal - costVal;
 
       $('statRefs').textContent = refs;
@@ -780,12 +968,25 @@
 
       container.innerHTML = filtered
         .map((i) => {
-          const unitProfit = (Number(i.price) || 0) - (Number(i.cost) || 0);
+          const effStock = getEffectiveStock(i);
+          const effCost = getEffectiveCost(i);
+          const unitProfit = (Number(i.price) || 0) - effCost;
           const soldInfo = salesTotals[i.id];
           const soldCount = soldInfo ? soldInfo.totalSold : 0;
           const tagsHtml = (i.tags || [])
             .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
             .join('');
+
+          let bundleDetailHtml = '';
+          if (i.isBundle && Array.isArray(i.bundleItems) && i.bundleItems.length) {
+            const parts = i.bundleItems
+              .map((b) => {
+                const comp = items.find((x) => x.id === b.itemId);
+                return `${b.qty}x ${comp ? escapeHtml(comp.name) : 'Pieza eliminada'}`;
+              })
+              .join(' + ');
+            bundleDetailHtml = `<div style="font-size:0.78rem; color:#34d399; margin-top:4px;">Incluye: ${parts}</div>`;
+          }
 
           return `
             <div class="item-card">
@@ -794,23 +995,31 @@
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
-                  <strong>${escapeHtml(i.name)}</strong>
-                  <span style="font-size:0.82rem; font-weight:700; color:${i.stock > 0 ? 'var(--ok)' : 'var(--danger)'};">
-                    Stock: ${i.stock}
+                  <div>
+                    <strong>${escapeHtml(i.name)}</strong>
+                    ${i.isBundle ? '<span class="kit-pill">CONJUNTO</span>' : ''}
+                  </div>
+                  <span style="font-size:0.82rem; font-weight:700; color:${effStock > 0 ? 'var(--ok)' : 'var(--danger)'};">
+                    Stock: ${effStock}
                   </span>
                 </div>
                 <div class="item-meta">
                   ${i.sku ? `Código: ${escapeHtml(i.sku)} · ` : ''}${escapeHtml(i.specs || 'Sin medidas')}${soldCount > 0 ? ` · Vendidos: ${soldCount}` : ''}
                 </div>
+                ${bundleDetailHtml}
                 <div>${tagsHtml}</div>
                 <div class="prices">
                   <span>Venta: <strong class="sale-val">${fmtCLP(i.price)}</strong></span>
-                  <span class="fin-only">Compra: <strong>${fmtCLP(i.cost)}</strong></span>
+                  <span class="fin-only">Compra: <strong>${fmtCLP(effCost)}</strong></span>
                   <span class="fin-only">Ganancia/u: <strong style="color:${unitProfit >= 0 ? 'var(--ok)' : 'var(--danger)'};">${fmtCLP(unitProfit)}</strong></span>
                 </div>
                 <div class="row-actions">
-                  <button type="button" onclick="adjustStock('${i.id}', 1)">+1</button>
-                  <button type="button" onclick="adjustStock('${i.id}', -1)" ${i.stock <= 0 ? 'disabled' : ''}>-1</button>
+                  ${
+                    !i.isBundle
+                      ? `<button type="button" onclick="adjustStock('${i.id}', 1)">+1</button>
+                         <button type="button" onclick="adjustStock('${i.id}', -1)" ${effStock <= 0 ? 'disabled' : ''}>-1</button>`
+                      : ''
+                  }
                   <button type="button" onclick="quickAddToQuote('${i.id}')">+ Cotizar</button>
                   <button type="button" onclick="startEditItem('${i.id}')">Editar</button>
                   <button type="button" class="ghost" style="color:var(--danger);" onclick="deleteItem('${i.id}')">Borrar</button>
@@ -857,22 +1066,20 @@
     function quickAddToQuote(itemId) {
       addLineToDraft(itemId, 1);
       document.querySelector('.tab-btn[data-tab="cotizaciones"]').click();
-      showToast('Agregada a la cotización');
+      showToast('Agregado a la cotización');
     }
 
     function addLineToDraft(itemId, qty) {
       const item = items.find((i) => i.id === itemId);
       if (!item) return;
+      const effStock = getEffectiveStock(item);
       const existing = draftLines.find((l) => l.itemId === itemId);
       const nextQty = (existing ? existing.qty : 0) + Math.max(1, qty);
-      if (nextQty > item.stock) {
-        showToast(`Solo hay ${item.stock} unidad(es) en stock`);
+      if (nextQty > effStock) {
+        showToast(`Solo hay ${effStock} disponible(s)`);
       }
-      if (existing) {
-        existing.qty = nextQty;
-      } else {
-        draftLines.push({ itemId, qty: Math.max(1, qty) });
-      }
+      if (existing) existing.qty = nextQty;
+      else draftLines.push({ itemId, qty: Math.max(1, qty) });
       renderQuoteBuilder();
     }
 
@@ -887,8 +1094,9 @@
       const qty = Math.max(1, parseInt(val, 10) || 1);
       if (!draftLines[index]) return;
       const item = items.find((i) => i.id === draftLines[index].itemId);
-      if (item && qty > item.stock) {
-        showToast(`Stock disponible: ${item.stock}`);
+      const effStock = getEffectiveStock(item);
+      if (item && qty > effStock) {
+        showToast(`Stock disponible: ${effStock}`);
       }
       draftLines[index].qty = qty;
       renderQuoteTotals();
@@ -912,6 +1120,7 @@
             name: item.name,
             sku: item.sku || '',
             specs: item.specs || '',
+            isBundle: Boolean(item.isBundle),
             unitPrice: Number(item.price) || 0,
             qty: l.qty,
             lineTotal
@@ -934,10 +1143,11 @@
       const sel = $('quoteItemSelect');
       sel.innerHTML = items.length
         ? items
-            .map(
-              (i) =>
-                `<option value="${i.id}">${escapeHtml(i.name)} (${fmtCLP(i.price)} · Stock: ${i.stock})</option>`
-            )
+            .map((i) => {
+              const effStock = getEffectiveStock(i);
+              const tag = i.isBundle ? '[Conjunto] ' : '';
+              return `<option value="${i.id}">${tag}${escapeHtml(i.name)} (${fmtCLP(i.price)} · Stock: ${effStock})</option>`;
+            })
             .join('')
         : '<option value="">Sin productos en inventario</option>';
 
@@ -952,13 +1162,14 @@
         .map((l, idx) => {
           const item = items.find((i) => i.id === l.itemId);
           if (!item) return '';
-          const overStock = l.qty > item.stock;
+          const effStock = getEffectiveStock(item);
+          const overStock = l.qty > effStock;
           return `
             <div class="quote-line">
               <div>
-                <strong>${escapeHtml(item.name)}</strong>
+                <strong>${escapeHtml(item.name)}</strong>${item.isBundle ? '<span class="kit-pill">CONJUNTO</span>' : ''}
                 <div style="font-size:0.8rem; color:${overStock ? 'var(--danger)' : 'var(--muted)'};">
-                  ${fmtCLP(item.price)} c/u · Stock: ${item.stock}${overStock ? ' (supera stock)' : ''}
+                  ${fmtCLP(item.price)} c/u · Stock: ${effStock}${overStock ? ' (supera stock)' : ''}
                 </div>
               </div>
               <input type="number" min="1" value="${l.qty}" onchange="updateDraftQty(${idx}, this.value)" />
@@ -1036,6 +1247,7 @@
         notes: $('quoteNotes').value.trim(),
         status: 'Pendiente',
         stockDeducted: false,
+        deductedComponents: [],
         lines: detailed,
         subtotal,
         discount,
@@ -1054,24 +1266,50 @@
       const q = quotes.find((item) => item.id === quoteId);
       if (!q || q.status === 'Vendida') return;
 
+      // Acumular todas las piezas individuales a descontar (desglosando conjuntos)
+      const neededMap = new Map(); // itemId -> totalQty
       for (const line of q.lines) {
         const invItem = items.find((i) => i.id === line.itemId);
         if (!invItem) {
           showToast(`"${line.name}" ya no existe en inventario`);
           return;
         }
-        if (invItem.stock < line.qty) {
-          showToast(`Stock insuficiente para "${invItem.name}" (hay ${invItem.stock})`);
+        if (invItem.isBundle && Array.isArray(invItem.bundleItems) && invItem.bundleItems.length) {
+          for (const b of invItem.bundleItems) {
+            const comp = items.find((x) => x.id === b.itemId);
+            if (!comp) {
+              showToast(`Falta una pieza del conjunto "${invItem.name}"`);
+              return;
+            }
+            neededMap.set(comp.id, (neededMap.get(comp.id) || 0) + b.qty * line.qty);
+          }
+        } else {
+          neededMap.set(invItem.id, (neededMap.get(invItem.id) || 0) + line.qty);
+        }
+      }
+
+      // Validar stock total requerido
+      for (const [compId, totalNeeded] of neededMap.entries()) {
+        const comp = items.find((i) => i.id === compId);
+        if (!comp || (Number(comp.stock) || 0) < totalNeeded) {
+          showToast(`Stock insuficiente para "${comp ? comp.name : compId}" (necesitas ${totalNeeded}, hay ${comp ? comp.stock : 0})`);
           return;
         }
       }
 
+      // Aplicar descuentos a piezas individuales
+      const deductedComponents = [];
+      for (const [compId, totalNeeded] of neededMap.entries()) {
+        const comp = items.find((i) => i.id === compId);
+        comp.stock = Math.max(0, (Number(comp.stock) || 0) - totalNeeded);
+        comp.updatedAt = new Date().toISOString();
+        await putToStore(STORE_ITEMS, comp);
+        deductedComponents.push({ itemId: compId, qty: totalNeeded });
+      }
+
+      // Registrar ranking de más vendidos
       for (const line of q.lines) {
         const invItem = items.find((i) => i.id === line.itemId);
-        invItem.stock = Math.max(0, (Number(invItem.stock) || 0) - line.qty);
-        invItem.updatedAt = new Date().toISOString();
-        await putToStore(STORE_ITEMS, invItem);
-
         const prev = salesTotals[line.itemId] || {
           itemId: line.itemId,
           name: line.name,
@@ -1079,8 +1317,10 @@
           totalSold: 0,
           totalRevenue: 0
         };
-        prev.name = invItem.name;
-        prev.sku = invItem.sku || prev.sku;
+        if (invItem) {
+          prev.name = invItem.name;
+          prev.sku = invItem.sku || prev.sku;
+        }
         prev.totalSold = (Number(prev.totalSold) || 0) + line.qty;
         prev.totalRevenue = (Number(prev.totalRevenue) || 0) + (Number(line.lineTotal) || 0);
         salesTotals[line.itemId] = prev;
@@ -1089,10 +1329,11 @@
 
       q.status = 'Vendida';
       q.stockDeducted = true;
+      q.deductedComponents = deductedComponents;
       q.soldAt = new Date().toISOString();
       await putToStore(STORE_QUOTES, q);
       await loadAllData();
-      showToast('Venta confirmada y stock descontado');
+      showToast('Venta confirmada y piezas descontadas');
     }
 
     async function cancelQuote(quoteId) {
@@ -1100,14 +1341,21 @@
       if (!q) return;
 
       if (q.status === 'Vendida' && q.stockDeducted) {
-        for (const line of q.lines) {
-          const invItem = items.find((i) => i.id === line.itemId);
-          if (invItem) {
-            invItem.stock = (Number(invItem.stock) || 0) + line.qty;
+        const toRestore =
+          Array.isArray(q.deductedComponents) && q.deductedComponents.length
+            ? q.deductedComponents
+            : q.lines.map((l) => ({ itemId: l.itemId, qty: l.qty }));
+
+        for (const entry of toRestore) {
+          const invItem = items.find((i) => i.id === entry.itemId);
+          if (invItem && !invItem.isBundle) {
+            invItem.stock = (Number(invItem.stock) || 0) + entry.qty;
             invItem.updatedAt = new Date().toISOString();
             await putToStore(STORE_ITEMS, invItem);
           }
+        }
 
+        for (const line of q.lines) {
           const prev = salesTotals[line.itemId];
           if (prev) {
             prev.totalSold = Math.max(0, (Number(prev.totalSold) || 0) - line.qty);
@@ -1121,7 +1369,7 @@
       q.status = 'Cancelada';
       await putToStore(STORE_QUOTES, q);
       await loadAllData();
-      showToast('Cotización cancelada');
+      showToast('Cotización cancelada y stock devuelto');
     }
 
     async function deleteQuote(quoteId) {
@@ -1238,11 +1486,12 @@
     });
 
     $('exportTxtBtn').addEventListener('click', () => {
-      const headers = ['ID', 'SKU', 'Nombre', 'Material/Medidas', 'Etiquetas', 'Stock', 'Vendidos Total', 'Precio Compra', 'Precio Venta'];
+      const headers = ['ID', 'Tipo', 'SKU', 'Nombre', 'Material/Medidas', 'Etiquetas', 'Stock', 'Vendidos Total', 'Precio Compra', 'Precio Venta'];
       const rows = items.map((i) => {
         const sold = (salesTotals[i.id] && salesTotals[i.id].totalSold) || 0;
         const tagsStr = (i.tags || []).join(', ');
-        return [i.id, i.sku || '', i.name, i.specs || '', tagsStr, i.stock, sold, i.cost || 0, i.price || 0]
+        const tipo = i.isBundle ? 'Conjunto' : 'Individual';
+        return [i.id, tipo, i.sku || '', i.name, i.specs || '', tagsStr, getEffectiveStock(i), sold, getEffectiveCost(i), i.price || 0]
           .map((v) => String(v).replace(/\t|\r?\n/g, ' '))
           .join('\t');
       });
@@ -1272,6 +1521,7 @@
     function renderAll() {
       renderPresetTagChips();
       renderFilterTagChips();
+      renderBundleCompSelector();
       renderInventory();
       renderTopSellers();
       renderQuoteBuilder();
