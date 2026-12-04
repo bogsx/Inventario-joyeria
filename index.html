@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventario & Cotizaciones - Hitea Joyería</title>
+  <title>Inventario & Cotizaciones - Joyería</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
@@ -131,6 +131,40 @@
     input::placeholder { color: #64748b; }
     textarea { min-height: 70px; resize: vertical; }
 
+    .tag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .tag-pill {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-right: 4px;
+      margin-top: 4px;
+    }
+
     .item-card {
       display: grid;
       grid-template-columns: 76px 1fr;
@@ -180,6 +214,16 @@
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
     }
+    .top-seller-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .top-seller-row:last-child { border-bottom: none; }
+
     .toast {
       position: fixed;
       bottom: 16px;
@@ -206,7 +250,7 @@
       <small id="storageStatus">Almacenamiento local listo</small>
     </div>
     <div class="header-actions">
-      <button id="toggleFinBtn" type="button" title="Ocultar o mostrar">
+      <button id="toggleFinBtn" type="button" title="Ocultar o mostrar costos y totales">
         👁️ <span id="finBtnLabel">Modo Cliente</span>
       </button>
     </div>
@@ -231,7 +275,7 @@
           <label>Unidades en stock</label>
           <strong id="statUnits">0</strong>
         </div>
-        <div class="stat">
+        <div class="stat fin-only">
           <label>Valor venta total</label>
           <strong id="statSale" style="color:var(--primary);">$0</strong>
         </div>
@@ -246,10 +290,16 @@
       </div>
 
       <div class="card">
-        <input id="searchInput" type="search" placeholder="Buscar por nombre, código, material o medida..." />
+        <input id="searchInput" type="search" placeholder="Buscar por nombre, código, etiqueta o medida..." />
+        <div class="tag-chips" id="filterTagChips"></div>
       </div>
 
       <div id="inventoryList"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Productos más vendidos (total acumulado)</h2>
+        <div id="topSellersBox" style="font-size:0.86rem; color:var(--muted);">Aún no hay ventas registradas.</div>
+      </div>
     </section>
 
     <!-- COTIZACIONES -->
@@ -261,7 +311,7 @@
             <label for="quoteClient">Cliente (opcional)</label>
             <input id="quoteClient" type="text" placeholder="Ej. Cliente WhatsApp" />
           </div>
-          <div class="field">
+          <div class="field fin-only">
             <label for="quoteDiscount">Descuento total ($)</label>
             <input id="quoteDiscount" type="number" min="0" step="100" value="0" />
           </div>
@@ -285,11 +335,11 @@
         <div id="quoteLinesBox" style="margin-top:12px;"></div>
 
         <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
+          <div class="fin-only">
             <div style="color:var(--muted); font-size:0.88rem;">Subtotal: <strong id="quoteSubtotal" style="color:var(--text);">$0</strong></div>
             <div>Total a cotizar: <strong id="quoteTotal" style="font-size:1.15rem; color:var(--primary);">$0</strong></div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;">
             <button id="copyDraftQuoteBtn" type="button">📋 Copiar texto</button>
             <button id="saveQuoteBtn" class="accent" type="button">💾 Guardar cotización</button>
           </div>
@@ -336,14 +386,30 @@
               <input id="itemPrice" type="number" min="0" step="10" required value="0" />
             </div>
           </div>
+
           <div class="field">
-            <label for="itemPhoto">Foto (cámara o galería)</label>
-            <input id="itemPhoto" type="file" accept="image/*" capture="environment" />
+            <label>Etiquetas predefinidas</label>
+            <div class="tag-chips" id="presetTagChips"></div>
+          </div>
+          <div class="field">
+            <label for="itemCustomTags">Etiquetas adicionales (separadas por coma)</label>
+            <input id="itemCustomTags" type="text" placeholder="Ej. Set, Regalo, Promo" />
+          </div>
+
+          <div class="field">
+            <label>Foto del producto</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="pickGalleryBtn">🖼️ Subir de galería</button>
+              <button type="button" id="pickCameraBtn">📷 Tomar foto</button>
+            </div>
+            <input id="itemPhotoGallery" type="file" accept="image/*" style="display:none;" />
+            <input id="itemPhotoCamera" type="file" accept="image/*" capture="environment" style="display:none;" />
           </div>
           <div id="photoPreviewWrap" style="margin-bottom:10px; display:none;">
             <img id="photoPreview" style="max-width:120px; max-height:120px; border-radius:8px; object-fit:cover; border:1px solid var(--border);" alt="Vista previa" />
             <button id="clearPhotoBtn" type="button" class="ghost" style="color:var(--danger); display:block; margin-top:4px; padding-left:0;">Quitar foto</button>
           </div>
+
           <div style="display:flex; gap:8px;">
             <button type="submit" class="primary">Guardar joya</button>
             <button type="button" id="cancelEditBtn" style="display:none;">Cancelar edición</button>
@@ -357,7 +423,7 @@
       <div class="card">
         <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Respaldo completo (.json)</h2>
         <p style="font-size:0.86rem; color:var(--muted);">
-          Incluye inventario, cotizaciones y fotos comprimidas. Ideal para mover datos entre dispositivos o guardar copias.
+          Incluye inventario, cotizaciones, total de productos vendidos y fotos comprimidas.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="exportJsonBtn" class="primary" type="button">⬇️ Descargar JSON</button>
@@ -381,16 +447,31 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DB_NAME = 'JoyeriaDB_v2';
+    const DB_NAME = 'JoyeriaDB_v3';
     const STORE_ITEMS = 'items';
     const STORE_QUOTES = 'quotes';
+    const STORE_SALES = 'salesTotals';
     const STORE_META = 'meta';
+
+    const PRESET_TAGS = [
+      'Plata 925',
+      'Cadenas',
+      'Pulseras',
+      'Anillos',
+      'Aros',
+      'Conjuntos',
+      'Metro Mirador',
+      'Envío'
+    ];
 
     let db;
     let items = [];
     let quotes = [];
+    let salesTotals = {}; // { [itemId]: { name, sku, totalSold, totalRevenue } }
     let hideFinancials = false;
     let currentPhotoData = '';
+    let selectedPresetTags = new Set();
+    let activeFilterTag = '';
     let draftLines = [];
 
     const $ = (id) => document.getElementById(id);
@@ -411,6 +492,7 @@
           const d = e.target.result;
           if (!d.objectStoreNames.contains(STORE_ITEMS)) d.createObjectStore(STORE_ITEMS, { keyPath: 'id' });
           if (!d.objectStoreNames.contains(STORE_QUOTES)) d.createObjectStore(STORE_QUOTES, { keyPath: 'id' });
+          if (!d.objectStoreNames.contains(STORE_SALES)) d.createObjectStore(STORE_SALES, { keyPath: 'itemId' });
           if (!d.objectStoreNames.contains(STORE_META)) d.createObjectStore(STORE_META, { keyPath: 'key' });
         };
         req.onsuccess = () => resolve(req.result);
@@ -450,6 +532,12 @@
       quotes = await getAllFromStore(STORE_QUOTES);
       quotes.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
+      const salesList = await getAllFromStore(STORE_SALES);
+      salesTotals = {};
+      salesList.forEach((s) => {
+        salesTotals[s.itemId] = s;
+      });
+
       const metaList = await getAllFromStore(STORE_META);
       const finMeta = metaList.find((m) => m.key === 'hideFinancials');
       hideFinancials = Boolean(finMeta && finMeta.value);
@@ -459,7 +547,8 @@
 
     function applyFinancialMode() {
       $('appMain').classList.toggle('hidden-fin', hideFinancials);
-      $('finBtnLabel').textContent = hideFinancials ? 'Cotización' : 'Administrador';
+      $('finBtnLabel').textContent = hideFinancials ? 'Mostrar costos' : 'Modo Cliente';
+      renderQuotesHistory();
     }
 
     $('toggleFinBtn').addEventListener('click', async () => {
@@ -477,6 +566,54 @@
         if (btn.dataset.tab === 'cotizaciones') renderQuoteBuilder();
       });
     });
+
+    // Etiquetas predefinidas en formulario
+    function renderPresetTagChips() {
+      $('presetTagChips').innerHTML = PRESET_TAGS.map((tag) => {
+        const active = selectedPresetTags.has(tag) ? 'active' : '';
+        return `<button type="button" class="chip ${active}" onclick="togglePresetTag('${escapeHtml(tag)}')">${escapeHtml(tag)}</button>`;
+      }).join('');
+    }
+
+    function togglePresetTag(tag) {
+      if (selectedPresetTags.has(tag)) selectedPresetTags.delete(tag);
+      else selectedPresetTags.add(tag);
+      renderPresetTagChips();
+    }
+
+    function collectFormTags() {
+      const custom = ($('itemCustomTags').value || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      return Array.from(new Set([...selectedPresetTags, ...custom]));
+    }
+
+    // Filtro de etiquetas en Inventario
+    function renderFilterTagChips() {
+      const usedTags = new Set(PRESET_TAGS);
+      items.forEach((i) => (i.tags || []).forEach((t) => usedTags.add(t)));
+      const allTags = Array.from(usedTags);
+
+      const chips = [
+        `<button type="button" class="chip ${activeFilterTag === '' ? 'active' : ''}" onclick="setFilterTag('')">Todas</button>`,
+        ...allTags.map((t) => {
+          const active = activeFilterTag === t ? 'active' : '';
+          return `<button type="button" class="chip ${active}" onclick="setFilterTag('${escapeHtml(t)}')">${escapeHtml(t)}</button>`;
+        })
+      ];
+      $('filterTagChips').innerHTML = chips.join('');
+    }
+
+    function setFilterTag(tag) {
+      activeFilterTag = tag;
+      renderFilterTagChips();
+      renderInventory();
+    }
+
+    // Galería y Cámara
+    $('pickGalleryBtn').addEventListener('click', () => $('itemPhotoGallery').click());
+    $('pickCameraBtn').addEventListener('click', () => $('itemPhotoCamera').click());
 
     function compressImage(file, maxSize = 600, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -506,17 +643,22 @@
       });
     }
 
-    $('itemPhoto').addEventListener('change', async (e) => {
+    async function handlePhotoSelected(e) {
       const file = e.target.files[0];
       if (!file) return;
       currentPhotoData = await compressImage(file);
       $('photoPreview').src = currentPhotoData;
       $('photoPreviewWrap').style.display = 'block';
-    });
+      e.target.value = '';
+    }
+
+    $('itemPhotoGallery').addEventListener('change', handlePhotoSelected);
+    $('itemPhotoCamera').addEventListener('change', handlePhotoSelected);
 
     $('clearPhotoBtn').addEventListener('click', () => {
       currentPhotoData = '';
-      $('itemPhoto').value = '';
+      $('itemPhotoGallery').value = '';
+      $('itemPhotoCamera').value = '';
       $('photoPreviewWrap').style.display = 'none';
     });
 
@@ -528,6 +670,8 @@
       $('itemStock').value = 1;
       $('itemCost').value = 0;
       $('itemPrice').value = 0;
+      selectedPresetTags.clear();
+      renderPresetTagChips();
       currentPhotoData = '';
       $('photoPreviewWrap').style.display = 'none';
     }
@@ -546,6 +690,7 @@
         stock: Math.max(0, parseInt($('itemStock').value, 10) || 0),
         cost: Math.max(0, Number($('itemCost').value) || 0),
         price: Math.max(0, Number($('itemPrice').value) || 0),
+        tags: collectFormTags(),
         photo: currentPhotoData || (existing ? existing.photo : ''),
         updatedAt: new Date().toISOString()
       };
@@ -568,6 +713,12 @@
       $('itemStock').value = item.stock;
       $('itemCost').value = item.cost || 0;
       $('itemPrice').value = item.price || 0;
+
+      const tags = item.tags || [];
+      selectedPresetTags = new Set(tags.filter((t) => PRESET_TAGS.includes(t)));
+      $('itemCustomTags').value = tags.filter((t) => !PRESET_TAGS.includes(t)).join(', ');
+      renderPresetTagChips();
+
       currentPhotoData = item.photo || '';
       if (currentPhotoData) {
         $('photoPreview').src = currentPhotoData;
@@ -613,19 +764,31 @@
     function renderInventory() {
       renderStats();
       const q = ($('searchInput').value || '').trim().toLowerCase();
-      const filtered = items.filter((i) =>
-        [i.name, i.sku, i.specs].some((v) => (v || '').toLowerCase().includes(q))
-      );
+      const filtered = items.filter((i) => {
+        const matchesTag = !activeFilterTag || (i.tags || []).includes(activeFilterTag);
+        const matchesText =
+          !q ||
+          [i.name, i.sku, i.specs, ...(i.tags || [])].some((v) =>
+            (v || '').toLowerCase().includes(q)
+          );
+        return matchesTag && matchesText;
+      });
 
       const container = $('inventoryList');
       if (!filtered.length) {
-        container.innerHTML = '<div class="card" style="color:var(--muted);">No hay joyas registradas o no coinciden con la búsqueda.</div>';
+        container.innerHTML = '<div class="card" style="color:var(--muted);">No hay joyas que coincidan con el filtro.</div>';
         return;
       }
 
       container.innerHTML = filtered
         .map((i) => {
           const unitProfit = (Number(i.price) || 0) - (Number(i.cost) || 0);
+          const soldInfo = salesTotals[i.id];
+          const soldCount = soldInfo ? soldInfo.totalSold : 0;
+          const tagsHtml = (i.tags || [])
+            .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
+            .join('');
+
           return `
             <div class="item-card">
               <div class="thumb">
@@ -639,8 +802,9 @@
                   </span>
                 </div>
                 <div class="item-meta">
-                  ${i.sku ? `Código: ${escapeHtml(i.sku)} · ` : ''}${escapeHtml(i.specs || 'Sin medidas')}
+                  ${i.sku ? `Código: ${escapeHtml(i.sku)} · ` : ''}${escapeHtml(i.specs || 'Sin medidas')}${soldCount > 0 ? ` · Vendidos: ${soldCount}` : ''}
                 </div>
+                <div>${tagsHtml}</div>
                 <div class="prices">
                   <span>Venta: <strong class="sale-val">${fmtCLP(i.price)}</strong></span>
                   <span class="fin-only">Compra: <strong>${fmtCLP(i.cost)}</strong></span>
@@ -657,6 +821,35 @@
             </div>
           `;
         })
+        .join('');
+    }
+
+    function renderTopSellers() {
+      const box = $('topSellersBox');
+      const ranked = Object.values(salesTotals)
+        .filter((s) => (Number(s.totalSold) || 0) > 0)
+        .sort((a, b) => (b.totalSold || 0) - (a.totalSold || 0));
+
+      if (!ranked.length) {
+        box.textContent = 'Aún no hay ventas confirmadas en cotizaciones.';
+        return;
+      }
+
+      box.innerHTML = ranked
+        .map(
+          (s, idx) => `
+            <div class="top-seller-row">
+              <div>
+                <strong style="color:var(--text);">#${idx + 1} ${escapeHtml(s.name)}</strong>
+                ${s.sku ? `<span style="color:var(--muted); font-size:0.78rem;"> (${escapeHtml(s.sku)})</span>` : ''}
+              </div>
+              <div style="text-align:right;">
+                <strong style="color:var(--primary);">${s.totalSold} und.</strong>
+                <span class="fin-only" style="color:var(--muted); margin-left:8px;">${fmtCLP(s.totalRevenue || 0)}</span>
+              </div>
+            </div>
+          `
+        )
         .join('');
     }
 
@@ -728,7 +921,7 @@
         })
         .filter(Boolean);
 
-      const discount = Math.max(0, Number($('quoteDiscount').value) || 0);
+      const discount = hideFinancials ? 0 : Math.max(0, Number($('quoteDiscount').value) || 0);
       const total = Math.max(0, subtotal - discount);
       return { detailed, subtotal, discount, total };
     }
@@ -782,20 +975,22 @@
 
     $('quoteDiscount').addEventListener('input', renderQuoteTotals);
 
-    function formatQuoteText(q) {
+    function formatQuoteText(q, includeTotals = true) {
       const lines = [
         `✨ *COTIZACIÓN*${q.client ? ` - ${q.client}` : ''}`,
         ''
       ];
       q.lines.forEach((l) => {
-        lines.push(`• ${l.qty}x ${l.name}${l.specs ? ` (${l.specs})` : ''} — ${fmtCLP(l.lineTotal)}`);
+        lines.push(`• ${l.qty}x ${l.name}${l.specs ? ` (${l.specs})` : ''}${includeTotals ? ` — ${fmtCLP(l.lineTotal)}` : ''}`);
       });
-      lines.push('');
-      if (q.discount > 0) {
-        lines.push(`Subtotal: ${fmtCLP(q.subtotal)}`);
-        lines.push(`Descuento: -${fmtCLP(q.discount)}`);
+      if (includeTotals) {
+        lines.push('');
+        if (q.discount > 0) {
+          lines.push(`Subtotal: ${fmtCLP(q.subtotal)}`);
+          lines.push(`Descuento: -${fmtCLP(q.discount)}`);
+        }
+        lines.push(`*Total: ${fmtCLP(q.total)}*`);
       }
-      lines.push(`*Total: ${fmtCLP(q.total)}*`);
       if (q.notes) lines.push(`\n_${q.notes}_`);
       return lines.join('\n');
     }
@@ -819,14 +1014,17 @@
       const { detailed, subtotal, discount, total } = calcDraftTotals();
       if (!detailed.length) return showToast('Agrega al menos un producto');
       copyText(
-        formatQuoteText({
-          client: $('quoteClient').value.trim(),
-          notes: $('quoteNotes').value.trim(),
-          lines: detailed,
-          subtotal,
-          discount,
-          total
-        })
+        formatQuoteText(
+          {
+            client: $('quoteClient').value.trim(),
+            notes: $('quoteNotes').value.trim(),
+            lines: detailed,
+            subtotal,
+            discount,
+            total
+          },
+          !hideFinancials
+        )
       );
     });
 
@@ -875,6 +1073,20 @@
         invItem.stock = Math.max(0, (Number(invItem.stock) || 0) - line.qty);
         invItem.updatedAt = new Date().toISOString();
         await putToStore(STORE_ITEMS, invItem);
+
+        const prev = salesTotals[line.itemId] || {
+          itemId: line.itemId,
+          name: line.name,
+          sku: line.sku || '',
+          totalSold: 0,
+          totalRevenue: 0
+        };
+        prev.name = invItem.name;
+        prev.sku = invItem.sku || prev.sku;
+        prev.totalSold = (Number(prev.totalSold) || 0) + line.qty;
+        prev.totalRevenue = (Number(prev.totalRevenue) || 0) + (Number(line.lineTotal) || 0);
+        salesTotals[line.itemId] = prev;
+        await putToStore(STORE_SALES, prev);
       }
 
       q.status = 'Vendida';
@@ -896,6 +1108,13 @@
             invItem.stock = (Number(invItem.stock) || 0) + line.qty;
             invItem.updatedAt = new Date().toISOString();
             await putToStore(STORE_ITEMS, invItem);
+          }
+
+          const prev = salesTotals[line.itemId];
+          if (prev) {
+            prev.totalSold = Math.max(0, (Number(prev.totalSold) || 0) - line.qty);
+            prev.totalRevenue = Math.max(0, (Number(prev.totalRevenue) || 0) - (Number(line.lineTotal) || 0));
+            await putToStore(STORE_SALES, prev);
           }
         }
         q.stockDeducted = false;
@@ -938,11 +1157,14 @@
                   <span class="badge ${badgeClass}">${escapeHtml(q.status)}</span>
                   <div style="font-size:0.78rem; color:var(--muted);">${dateStr}</div>
                 </div>
-                <strong style="font-size:1.05rem; color:var(--primary);">${fmtCLP(q.total)}</strong>
+                <strong class="fin-only" style="font-size:1.05rem; color:var(--primary);">${fmtCLP(q.total)}</strong>
               </div>
               <ul style="margin:8px 0; padding-left:18px; font-size:0.86rem;">
                 ${q.lines
-                  .map((l) => `<li>${l.qty}x ${escapeHtml(l.name)} — ${fmtCLP(l.lineTotal)}</li>`)
+                  .map(
+                    (l) =>
+                      `<li>${l.qty}x ${escapeHtml(l.name)}<span class="fin-only"> — ${fmtCLP(l.lineTotal)}</span></li>`
+                  )
                   .join('')}
               </ul>
               ${q.notes ? `<div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">${escapeHtml(q.notes)}</div>` : ''}
@@ -968,7 +1190,7 @@
 
     function copyQuoteById(quoteId) {
       const q = quotes.find((item) => item.id === quoteId);
-      if (q) copyText(formatQuoteText(q));
+      if (q) copyText(formatQuoteText(q, !hideFinancials));
     }
 
     // Exportar / Importar
@@ -976,7 +1198,8 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         items,
-        quotes
+        quotes,
+        salesTotals: Object.values(salesTotals)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       downloadBlob(blob, `respaldo-joyeria-${new Date().toISOString().slice(0, 10)}.json`);
@@ -991,16 +1214,18 @@
         const data = JSON.parse(text);
         if (!Array.isArray(data.items)) throw new Error('Formato inválido');
 
-        if (!confirm('Esto reemplazará el inventario y cotizaciones actuales con el archivo JSON. ¿Continuar?')) {
+        if (!confirm('Esto reemplazará el inventario, cotizaciones y ventas actuales con el archivo JSON. ¿Continuar?')) {
           e.target.value = '';
           return;
         }
 
-        const tx = db.transaction([STORE_ITEMS, STORE_QUOTES], 'readwrite');
+        const tx = db.transaction([STORE_ITEMS, STORE_QUOTES, STORE_SALES], 'readwrite');
         tx.objectStore(STORE_ITEMS).clear();
         tx.objectStore(STORE_QUOTES).clear();
+        tx.objectStore(STORE_SALES).clear();
         data.items.forEach((it) => tx.objectStore(STORE_ITEMS).put(it));
         (data.quotes || []).forEach((qt) => tx.objectStore(STORE_QUOTES).put(qt));
+        (data.salesTotals || []).forEach((st) => tx.objectStore(STORE_SALES).put(st));
         await new Promise((res, rej) => {
           tx.oncomplete = res;
           tx.onerror = rej;
@@ -1015,12 +1240,14 @@
     });
 
     $('exportTxtBtn').addEventListener('click', () => {
-      const headers = ['ID', 'SKU', 'Nombre', 'Material/Medidas', 'Stock', 'Precio Compra', 'Precio Venta'];
-      const rows = items.map((i) =>
-        [i.id, i.sku || '', i.name, i.specs || '', i.stock, i.cost || 0, i.price || 0]
+      const headers = ['ID', 'SKU', 'Nombre', 'Material/Medidas', 'Etiquetas', 'Stock', 'Vendidos Total', 'Precio Compra', 'Precio Venta'];
+      const rows = items.map((i) => {
+        const sold = (salesTotals[i.id] && salesTotals[i.id].totalSold) || 0;
+        const tagsStr = (i.tags || []).join(', ');
+        return [i.id, i.sku || '', i.name, i.specs || '', tagsStr, i.stock, sold, i.cost || 0, i.price || 0]
           .map((v) => String(v).replace(/\t|\r?\n/g, ' '))
-          .join('\t')
-      );
+          .join('\t');
+      });
       const content = '\uFEFF' + [headers.join('\t'), ...rows].join('\n');
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       downloadBlob(blob, 'inventario.txt');
@@ -1045,7 +1272,10 @@
     }
 
     function renderAll() {
+      renderPresetTagChips();
+      renderFilterTagChips();
       renderInventory();
+      renderTopSellers();
       renderQuoteBuilder();
       renderQuotesHistory();
     }
