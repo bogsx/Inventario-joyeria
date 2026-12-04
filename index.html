@@ -459,9 +459,7 @@
       'Pulseras',
       'Anillos',
       'Aros',
-      'Conjuntos',
-      'Metro Mirador',
-      'Envío'
+      'Conjuntos'
     ];
 
     let db;
@@ -547,7 +545,7 @@
 
     function applyFinancialMode() {
       $('appMain').classList.toggle('hidden-fin', hideFinancials);
-      $('finBtnLabel').textContent = hideFinancials ? 'Mostrar costos' : 'Modo Cliente';
+      $('finBtnLabel').textContent = hideFinancials ? 'Cotizador' : 'Administrador';
       renderQuotesHistory();
     }
 
